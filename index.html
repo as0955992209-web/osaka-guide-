@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 大阪自由行手冊（v2 獨立分頁 + Undo）</title>
+  <style>
+    :root {
+      --bg: #f6f0e4;
+      --paper: #fffdf8;
+      --ink: #2b2522;
+      --muted: #6f645b;
+      --accent: #b84a39;
+      --accent-soft: #f6e7e4;
+      --line: #e2d7c5;
+      --pill: #efe6d6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 24px 16px 72px; }
+    header {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 6px 0 rgba(43,37,34,0.06);
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--pill);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+    .toolbar {
+      margin-top: 16px;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .toolbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .btn {
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 12px;
+    }
+    .tab {
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .section-block {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px dashed var(--line);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .card-title { font-weight: 700; font-size: 1rem; margin: 0; }
+    .author { font-size: 0.84rem; color: var(--muted); }
+    .note {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+    .card img {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+    }
+    a.link-btn { color: var(--accent); font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+    a.link-btn:hover { text-decoration: underline; }
+    .mini-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .trip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .trip-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; }
+    .warn { color: var(--accent); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 id="tripTitle">2027 大阪自由行手冊</h1>
+        <div class="sub" id="tripSub">1/13–1/20・關西機場進出</div>
+      </div>
+      <div class="pills" id="metaPills"></div>
+    </header>
+
+    <section class="toolbar" aria-label="新增功能列">
+      <div class="toolbar-head">
+        <div>
+          <strong>新增功能列</strong>
+          <span class="sub">（支援新增圖片、新增連結備註、獨立分頁）</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="undoBtn" type="button" disabled>↩ 返回上一步（0）</button>
+          <button class="btn" id="resetBtn" type="button">重設為預設清單</button>
+        </div>
+      </div>
+      <form id="addForm" class="form-grid">
+        <select id="sectionSelect" required>
+          <option value="custom-threads-guide">日本旅遊攻略（獨立分頁）</option>
+          <option value="custom-threads-shopping">購物優惠（獨立分頁）</option>
+          <option value="custom-threads-food">其他美食（獨立分頁）</option>
+          <option value="custom-threads-route">大阪行程與交通（獨立分頁）</option>
+        </select>
+        <input id="titleInput" placeholder="標題（必填）" required />
+        <input id="authorInput" placeholder="作者（例如 @username）" />
+        <input id="urlInput" type="url" placeholder="連結網址（https://...）" />
+        <input id="noteInput" placeholder="連結備註（例如：退稅帶護照正本）" />
+        <input id="imgUrlInput" placeholder="圖片網址（選填）" />
+        <input id="imgFileInput" type="file" accept="image/*" />
+        <textarea id="summaryInput" placeholder="重點摘要" style="grid-column: 1 / -1;"></textarea>
+        <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="warn">※ 你貼的第 16 筆尾端截斷，已完整補齊 1～16 筆並保留既有 17～24 筆。</span>
+          <button class="btn primary" type="submit">＋ 新增到所選分頁</button>
+        </div>
+      </form>
+    </section>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="all">全部 4 個獨立分頁</button>
+      <button class="tab" data-tab="custom-threads-guide">日本旅遊攻略</button>
+      <button class="tab" data-tab="custom-threads-shopping">購物優惠</button>
+      <button class="tab" data-tab="custom-threads-food">其他美食</button>
+      <button class="tab" data-tab="custom-threads-route">大阪行程與交通</button>
+      <button class="tab" data-tab="trip">你的 Base64 行程／航班／住宿</button>
+    </nav>
+
+    <main id="content"></main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "osaka_2027_v2_threads_tabs";
+    const RAW_B64 = `eyJhcHBNZXRhIjp7Imljb24iOiLwn5e7IiwidGl0bGUiOiIyMDI35aSn6Ziq5peF6YGK4p2k77iPIiwic3VidGl0bGUiOiIxLzEz4oCTMS8yMOODu+WvjOWjq+iXjeeZveaFouaXhSJ9LCJmbGlnaHQiOnsiYmFkZ2UiOiJUUEUg4oaUIEtJWOODuzLmiJDkuroiLCJvdXREYXRlIjoi5Y6756iLIDEvMTMiLCJvdXREZXBUaW1lIjoiMDc6MDAiLCJvdXREZXBQb3J0IjoiVFBFIiwib3V0QXJyVGltZSI6IjEwOjI1Iiwib3V0QXJyUG9ydCI6IktJWCIsInJldERhdGUiOiLlm57nqIsgMS8yMCIsInJldERlcFRpbWUiOiIxODo1NSIsInJldERlcFBvcnQiOiJLSVgiLCJyZXRBcnJUaW1lIjoiMjE6MzAiLCJyZXRBcnJQb3J0IjoiVFBFIn0sImhvdGVsIjp7Im5hbWUiOiLkvY/lrr/vvJpGRFMgWkVBTO+8iOaru+W3ne+8iSIsImFkZHIiOiIyIENob21lLTktMjMgU2FrdXJhZ2F3YSwgTmFuaXdhIFdhcmQsIE9zYWthLCA1NTYtMDAyMiDml6XmnKwiLCJ2b3VjaGVycyI6W119LCJ0YWJPcmRlciI6WyJmbGlnaHQiLCJ0aXBzIiwidGF4ZnJlZSIsInRyYW5zaXQiLCJpdGluZXJhcnkiLCJmb29kIiwicGFja2luZyIsImV4cGVuc2UiLCJzdGVwcyIsImNoZWNraW4iLCJjdXN0b20tdGhyZWFkcy1ndWlkZSIsImN1c3RvbS10aHJlYWRzLXNob3BwaW5nIiwiY3VzdG9tLXRocmVhZHMtZm9vZCIsImN1c3RvbS10aHJlYWRzLXJvdXRlIl0sInRhYk92ZXJyaWRlcyI6eyJ0YXhmcmVlIjp7ImxhYmVsIjoi5paw5Yi26YCA56iFIn19LCJoaWRkZW5UYWJzIjpbInN0ZXBzIiwiY2hlY2tpbiJdLCJkYXlUaXRsZXMiOnsiMS8xMyI6IuaKtemBlOaUvuihjOadju+8i+W/g+m9i+api++8j+mBk+mgk+WggOaalui6q++8iOaXqeaUtuW3pe+8iSIsIjEvMTQiOiLkuqzpg73ntpPlhbjot6/nt5rvvIjph5HplqPlr7og4oaSIOS8j+imi+eou+iNtyDihpIg5riF5rC05a+677yJIiwiMS8xNSI6IuWkp+mYquWfjuWkqeWuiOmWoyDihpIg5b+D6b2L5qmL77yP5Y2X6Ii55aC077yP576O5ZyL5p2R77yG5aSn5Li4IiwiMS8xNiI6IuWliOiJr+aFoui1sCDihpIg5pma5LiK6Zuj5rOi5YWs5ZyS77yPQ0lUWSIsIjEvMTciOiLpu5HploDluILloLTvvIvlhavpmKrnpZ7npL4g4oaSIOaXpeacrOapi+mbu+mbu+ihl+aMluWvtiIsIjEvMTgiOiLpgJrlpKnplqPvvI/mlrDkuJbnlYwg4oaSIOW/g+m9i+api+mbhuS4remAgOeoheaOoeiytyIsIjEvMTkiOiLli53lsL7lr7og4oaSIOaiheeUsOeZvuiyqOe+pO+8huWknOaZr++8iOWPr+m6l+mcsuWggu+8iSIsIjEvMjAiOiLpgIDmiL/lr4TooYzmnY4g4oaSIOmbo+azouacgOW+jOijnOiyqCDihpIg6L+U56iLIn0sInRheE5vdGVzIjoi44CQ5pel5pys5paw5Yi26YCA56iF77yIMjAyNi8xMS8xIOi1t++8ieOAkVxuMS4g5YWI5LuY5ZCr56iF5YO577yM5ZCM5bqX5ZCM5pel5pyq56iF5ru/IMKlNSwwMDDvvJvlj5bmtojmtojogJflk4Hnibnmrorlr4blsIHooovvvIzkvYblooPlhafkuI3lj6/kvb/nlKjvvI/po5/nlKjjgIJcbjIuIOmbouWig+WFiOafpempl+WGjeiol+mBi++8iOe2oOeHiOWPr+ebtOaOpeiol+mBi++8jOe0heeHiOmcgOWHuuekuuWvpueJqe+8ieOAglxuXG7jgJAyMDI3IOapn+WgtO+8huihjOWLlembu+a6kOimj+WumuOAkVxuMy4g5Zau6aGGIDEwMFdoIOS7peS4i+OAgeavj+S6uuacgOWkmiAyIOmhhuOAgeemgeatouiol+mBi+OAgeemgeatouaUvumgremggue9rueJqearg+OAgeapn+S4iuemgeeUqOiIh+emgeWFhembu+OAgiIsImV4Y2hhbmdlUmF0ZSI6MC4yMDQsInN0ZXBHb2FsIjoxMjAwMCwic3RlcHNCeURhdGUiOnsiMS8xMyI6MCwiMS8xNCI6MCwiMS8xNSI6MCwiMS8xNiI6MCwiMS8xNyI6MCwiMS8xOCI6MCwiMS8xOSI6MCwiMS8yMCI6MH0sIndlYXRoZXJCeURhdGUiOnsiMS8xMyI6eyJoaWdoIjoxMCwibG93IjozLCJjb25kaXRpb24iOiJjbG91ZHkiLCJjb2xkUHJlZiI6Im5vcm1hbCIsInRyaXBUeXBlIjoibWl4ZWQifSwiMS8xNCI6eyJoaWdoIjo5LCJsb3ciOjEsImNvbmRpdGlvbiI6InN1bm55IiwiY29sZFByZWYiOiJub3JtYWwiLCJ0cmlwVHlwZSI6Im91dGRvb3IifSwiMS8xNSI6eyJoaWdoIjoxMCwibG93IjozLCJjb25kaXRpb24iOiJjbG91ZHkiLCJjb2xkUHJlZiI6Im5vcm1hbCIsInRyaXBUeXBlIjoibWl4ZWQifSwiMS8xNiI6eyJoaWdoIjo5LCJsb3ciOjIsImNvbmRpdGlvbiI6InN1bm55IiwiY29sZFByZWYiOiJub3JtYWwiLCJ0cmlwVHlwZSI6Im91dGRvb3IifSwiMS8xNyI6eyJoaWdoIjoxMCwibG93IjozLCJjb25kaXRpb24iOiJjbG91ZHkiLCJjb2xkUHJlZiI6Im5vcm1hbCIsInRyaXBUeXBlIjoibWl4ZWQifSwiMS8xOCI6eyJoaWdoIjoxMCwibG93Ijo0LCJjb25kaXRpb24iOiJzdW5ueSIsImNvbGRQcmVmIjoibm9ybWFsIiwidHJpcFR5cGUiOiJtYWxsIn0sIjEvMTkiOnsiaGlnaCI6NywibG93IjowLCJjb25kaXRpb24iOiJ3aW5keSIsImNvbGRQcmVmIjoibm9ybWFsIiwidHJpcFR5cGUiOiJvdXRkb29yIn0sIjEvMjAiOnsiaGlnaCI6MTAsImxvdyI6MywiY29uZGl0aW9uIjoiY2xvdWR5IiwiY29sZFByZWYiOiJub3JtYWwiLCJ0cmlwVHlwZSI6Im1peGVkIn19LCJmbGlnaHROb3RlcyI6IuODu+itt+eFp++8i1Zpc2l0IEphcGFuIFdlYiBRUiBDb2RlXG7jg7vpgIDnqIXmhpHorYnoiIfllYblk4HnlZnlrZjoh7Ppm6LlooPmn6XpqZciLCJjdXN0b21GZWF0dXJlcyI6W3siaWQiOiJ0aHJlYWRzLWd1aWRlIiwiaWNvbiI6IvCfp60iLCJ0aXRsZSI6IuaXpeacrOaXhemBiuaUu+eVpSIsImRlc2MiOiLlhaXlooPjgIHpgIDnqIXpmLLnm5zliLfjgIHnqb/ooaPoiIcgMjcg5qy+IEFwcCDmlbTnkIYiLCJ1cmwiOiIiLCJwaG90byI6IiIsImlzVGhyZWFkc1NlY3Rpb24iOnRydWUsIml0ZW1zIjpbeyJpZCI6ImlkX215ZGI3ZzNyXzRmcG4iLCJ0ZXh0Ijoi5Lqs6YO95LqU5qyh5pW055CG5pS755Wl77yIQHhpeGlpbmphcGFuMu+8iSIsIm5vdGUiOiLkuqTpgJrjgIHkvY/lrr/jgIHmma/pu57njqnms5XjgIHkuInml6XooYznqIvvvJvmuIXmsLTlr7rjgIHkvI/opovnqLvojbfjgIHltZDlsbHpgb/plovkurrmva7mioDlt6fvvJvpgYrlrqLlhKrmg6DliLjlj6/oiIfpgIDnqIXnlorliqDjgIIiLCJ1cmwiOiJodHRwczovL3d3dy50aHJlYWRzLmNvbS9AeGl4aWluamFwYW4yL3Bvc3QvRGhtbHA1aUdTaG8iLCJkb25lIjpmYWxzZSwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkYjdnM3JfazNvYyIsInRleHQiOiLpl5zopb/kupTlpKnmh7bkurrooYznqIvvvIhAeWVpemk5ODI277yJIiwibm90ZSI6IuWkp+mYquW4guWNgOOAgeWkp+mYquWfjuiIh+mAmuWkqemWo+OAgeeSsOeQg+W9seWfjuOAgeWliOiJr+OAgeS6rOmDveOAgiIsInVybCI6Imh0dHBzOi8vd3d3LnRocmVhZHMuY29tL0B5ZWl6aTk4MjYvcG9zdC9EaFd2M0x6RDBZbiIsImRvbmUiOmZhbHNlLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWRiN2czcl9uMnpnIiwidGV4dCI6IjIwMjYg5pel5pys5YWl5aKD5YWo5pS755Wl77yIQHFpbmdlcjQyNe+8iSIsIm5vdGUiOiJWaXNpdCBKYXBhbiBXZWIg5o+Q5YmN5aGr5a+r44CB5Y+w54Gj6K2354Wn5YWN57C944CB5YWl5aKD5ZWP6aGM5aGr5a+r44CB6YGK5a6i5YSq5oOg5Yi46IiH6YCA56iF44CCIiwidXJsIjoiaHR0cHM6Ly93d3cudGhyZWFkcy5jb20vQHFpbmdlcjQyNS9wb3N0L0RoV3hqUWhIeHJMIiwiZG9uZSI6ZmFsc2UsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZGI3ZzNyX3Q1cGUiLCJ0ZXh0Ijoi5pel5pys6YCA56iF5b6M5L+h55So5Y2h6KKr55uc5Yi357aT6amX77yIQHlpc2hpbmdfODgyNe+8iSIsIm5vdGUiOiLkvZzogIXlnKjljJfmtbfpgZPkvb/nlKjkv6HnlKjljaHpgIDnqIXlvoznlpHkvLzooqvnm5zliLfvvIzlu7rorbDog73pgbjnj77ph5HpgIDnqIXlsLHpgbjnj77ph5HvvJvkuKbmlbTnkIblgZzljaHjgIHniK3orbDmrL7oiIfoga/ntaEgQXBwbGUg55qE6JmV55CG5pa55byP44CCIiwidXJsIjoiaHR0cHM6Ly93d3cudGhyZWFkcy5jb20vQHRoeWZveDYvcG9zdC9EaGhNWU53STNtWiIsImRvbmUiOmZhbHNlLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF81b3V5biIsInByaW9yaXR5IjoiaGlnaCIsImNhdGVnb3J5Ijoi54++6YeR77yG6YCA56iFIiwidGl0bGUiOiLlgpnotrMgwqUxLDAwMO+8j+ehrOW5o+iIh+mAgOeoheaZguauteimj+WKgyIsImNvbnRlbnQiOiLnpZ7npL7pppnmsrnpjKLjgIHliqDlgLzoiIfpg6jliIblsI/lupfpnIDnj77ph5HvvJvpm4bkuK3pgIDnqIXpgb/lhY3lpKnlpKnmiZvph43jgIIiLCJ1cmwiOiJodHRwczovL3d3dy50aHJlYWRzLmNvbS9AbGl1amlhbGk1ODE5L3Bvc3QvRGhib3hjdmlGbFMiLCJkb25lIjpmYWxzZSwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfNnNrdzYiLCJwcmlvcml0eSI6ImhpZ2giLCJjYXRlZ29yeSI6Iua3seWknOaOoeiytyIsInRpdGxlIjoi5ZSQ5ZCJ6Ki25b635rex5aSc54ef5qWt5YKZ5qGIIiwiY29udGVudCI6IumBk+mgk+WggO+8j+W+oeWggueti++8j+aiheeUsOacrOW6lyAyNGjvvJvljYPml6XliY3oh7MgMDQ6MDDjgIHmlrDkuJbnlYwgTUVHQSDoh7MgMDU6MDDjgIIiLCJ1cmwiOiJodHRwczovL3d3dy50aHJlYWRzLmNvbS9Ac2h1eGluMzIyL3Bvc3QvRGhXcWRrQ2lQR3giLCJkb25lIjpmYWxzZSwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfemRuangiLCJwcmlvcml0eSI6Im1lZGl1bSIsImNhdGVnb3J5Ijoi5Lqk6YCa56Wo5YO5IiwidGl0bGUiOiLpl5zopb/mqZ/loLTllK7npajmqZ/lg7nmoLzlt67nlbAiLCJjb250ZW50Ijoi5bi46KaLIMKlOTcwIOiIhyDCpTEsODQwIOi1t+WFqeeoruWDueagvO+8jOS+neebrueahOWcsOiIh+eJueaApeWKg+S9jeWIhumWi+eiuuiqjeOAgiIsInVybCI6Imh0dHBzOi8vd3d3LnRocmVhZHMuY29tL0BmZWlmZWlkZWZmZC9wb3N0L0RobUlnWlhpSG1PIiwiZG9uZSI6ZmFsc2UsInBob3RvIjoiIn1dLCJwYWNraW5nIjpbeyJpZCI6ImlkX215ZDhvbnB0X2ZpcGViIiwiY2F0ZWdvcnkiOiLlh7rlnIvliY3jg7tlU0lN6IiH5omL57qMIiwibmFtZSI6ImVTSU0g6LO86LK36IiHIFFSIENvZGUg5YKZ5Lu977yI55WZ5qmf5aC0IFdpLUZpIOWCmeahiO+8iSIsImNoZWNrZWQiOmZhbHNlLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF9oNXF3MiIsImNhdGVnb3J5Ijoi5Ye65ZyL5YmN44O7ZVNJTeiIh+aJi+e6jCIsIm5hbWUiOiJWaXNpdCBKYXBhbiBXZWIg5YWl5aKD77yG5rW36Zec5aGr5a+r5a6M5oiQIiwiY2hlY2tlZCI6ZmFsc2UsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZDhvbnB0X2JrMnoyIiwiY2F0ZWdvcnkiOiLljrvlnIvjg7vpmqjouqvooYzmnY4iLCJuYW1lIjoi6KGM5YuV6Zu75rqQ77yI5Zau6aGGIOKJpDEwMFdo44CB5pyA5aSaMumhhuOAgemYsuefrei3r++8iSIsImNoZWNrZWQiOmZhbHNlLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF9jcGxhZiIsImNhdGVnb3J5Ijoi5Y675ZyL44O76Zqo6Lqr6KGM5p2OIiwibmFtZSI6Iuitt+eFp+OAgeaXpeWck+ePvumIlO+8i8KlMTAwIOehrOW5o+OAgVN1aWNh77yPSUNPQ0EiLCJjaGVja2VkIjpmYWxzZSwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfdzhwMWEiLCJjYXRlZ29yeSI6IuWOu+Wci+ODu+iol+mBi+ihjOadjiIsIm5hbWUiOiLpmLLpoqjlpJblpZfvvIvmtIvolKXlvI/lhafmkK3vvIjmh4nku5jlrqTlhafmmpbmsKPvvIkiLCJjaGVja2VkIjpmYWxzZSwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfdHlkbDQiLCJjYXRlZ29yeSI6IuWOu+Wci+ODu+iol+mBi+ihjOadjiIsIm5hbWUiOiLlnI3lt77jgIHmiYvlpZfjgIHmr5vluL3jgIHlpb3otbDmsKPloorpnosiLCJjaGVja2VkIjpmYWxzZSwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfYmRudG8iLCJjYXRlZ29yeSI6IuWbnuWci+ODu+afpempl+iIh+aJk+WMhSIsIm5hbWUiOiLpgIDnqIXllYblk4HpmqjouqvlvoXmn6XpqZfvvIjntqDnh4jlvozlho3oqJfpgYvvvIkiLCJjaGVja2VkIjpmYWxzZSwicGhvdG8iOiIifV0sIml0aW5lcmFyaWVzIjpbeyJpZCI6ImlkX215ZDhvbnB0X3JubGRyIiwiZGF0ZSI6IjEvMTMiLCJ0aW1lIjoiMTA6MjUg4oCTIDEyOjMwIiwidHJhbnNwb3J0Ijoi5Y2X5rW36Zu76ZC1IFJhcGk6dCDnibnmgKUg77yLIOWNg+aXpeWJjee3miIsInJvdXRlIjoiS0lYIOKGkiDljZfmtbfpm6Pms6Ig4oaSIOaru+W3ne+8iOaIluatpeihjO+8iSIsInRpdGxlIjoi5YWl5aKD6aCY6KGM5p2OIOKGkiDmkK0gUmFwaTp0IOmAsuW4guWNgOaUvuihjOadjiIsIm5vdGUiOiIxNjowMCDliY3oi6XnhKHms5XlhaXkvY/lhYjlr4TlrZjvvJvpoIbot6/lkIPljYjppJDkuKbmj5vplosgwqUxLDAwMCDoiIfnoazluaPjgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF8xNzlqcSIsImRhdGUiOiIxLzEzIiwidGltZSI6IjEzOjMwIOKAkyAxNjozMCIsInRyYW5zcG9ydCI6IuWNg+aXpeWJjee3mu+8j+W+oeWggueti+e3miDmiJYg5q2l6KGMIiwicm91dGUiOiLmq7vlt53vvI/pm6Pms6Ig4oaUIOW/g+m9i+apiyIsInRpdGxlIjoi5b+D6b2L5qmL562L5ZWG5bqX6KGXIO+8iyDlv4PpvYvmqYsgUEFSQ08g4oaSIOWbniBGRFMgWkVBTCDlhaXkvY8iLCJub3RlIjoi5YWI55yL5r2u5rWB6YG454mp44CB6KeS6Imy5ZGo6YKK6IiH5b+r6ZaD5bqX77yMMTY6MDAg5ou/6ZGw5YyZ5ZaY5Y+j5rCj44CCIiwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfbm81MGIiLCJkYXRlIjoiMS8xMyIsInRpbWUiOiIxNjozMCDigJMgMjE6MDAiLCJ0cmFuc3BvcnQiOiLmraXooYzvvI/ljYPml6XliY3nt5oiLCJyb3V0ZSI6Iuaru+W3nSDihpQg6YGT6aCT5aCA77yG6LaF5ZWGIiwidGl0bGUiOiLpgZPpoJPloIDlpJzmma/mmZrppJAg4oaSIOi2heWVhuiyt+malOWkqeaXqemkkOaXqeedoSIsIm5vdGUiOiLmi43lm7rlipvmnpzot5Hot5HkurrjgIHpgYvmsrPlpJzmma/vvIwyMjozMCDliY3nnaHjgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF8zZGM0byIsImRhdGUiOiIxLzE0IiwidGltZSI6IjA2OjUwIOKAkyAxMDozMCIsInRyYW5zcG9ydCI6Ik9zYWthIE1ldHJvIO+8iyDkuqzpmKrnibnmgKUg77yLIOW4guW3tOWjqyIsInJvdXRlIjoi5qu75bed4oaS6Zuj5rOi4oaS5reA5bGL5qmL4oaS56WH5ZyS5Zub5qKd4oaS6YeR6Zaj5a+6IiwidGl0bGUiOiLml6nlh7rploDlvoDkuqzpg70g4oaSIOmHkemWo+Wvuu+8iDA5OjAw4oCTMTc6MDDvvIkiLCJub3RlIjoiMDY6NTAg5Ye655m86YG/5Lq65r2u77yM5YGc55WZ57SEIDEuNWhy44CCIiwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfMWU0OW0iLCJkYXRlIjoiMS8xNCIsInRpbWUiOiIxMDozMCDigJMgMTQ6MDAiLCJ0cmFuc3BvcnQiOiLluILlt7Tlo6vvvI/lnLDpkLUg4oaSIEpSIOWliOiJr+e3muaIluS6rOmYqiIsInJvdXRlIjoi6YeR6Zaj5a+6IOKGkiDnqLvojbfnq5kiLCJ0aXRsZSI6IuS8j+imi+eou+iNt+Wkp+ekvu+8iOWQq+mAlOS4reewoemkkOijnOe1pu+8iSIsIm5vdGUiOiLljYPmnKzps6XlsYXlj4Pmi5zmi43nhafvvIzlgZznlZnntIQgMmhy44CCIiwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfOWRxYzUiLCJkYXRlIjoiMS8xNCIsInRpbWUiOiIxNDowMCDigJMgMTk6MDAiLCJ0cmFuc3BvcnQiOiJKUu+8j+S6rOmYqiDihpIg5riF5rC05LqU5qKd77yP56WH5ZyS5Zub5qKdIOKGkiDlm57lpKfpmKoiLCJyb3V0ZSI6Iua4heawtOWvuu+8huS6jOOAgeS4ieW5tOWdgiDihpIg5reA5bGL5qmLIOKGkiDmq7vlt50iLCJ0aXRsZSI6Iua4heawtOWvuiDvvIYg5LqM44CB5LiJ5bm05Z2CIOKGkiDlm57pm6Pms6LvvI/mq7vlt53mmZrppJAiLCJub3RlIjoiMTk6MDDigJMyMDozMCDnhrHpo5/mmZrppJDlvozml6npu57kvJHmga/jgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF92MHRtbiIsImRhdGUiOiIxLzE1IiwidGltZSI6IjA5OjAwIOKAkyAxMjowMCIsInRyYW5zcG9ydCI6IuWNg+aXpeWJjee3miDihpIg6LC355S657ea77yP5Lit5aSu57eaIiwicm91dGUiOiLmq7vlt50g4oaSIOiwt+eUuuWbm+S4geebru+8j+ajruS5i+WuriIsInRpdGxlIjoi5aSn6Ziq5Z+O5YWs5ZySIO+8iyDlpKnlrojplqMiLCJub3RlIjoiMDk6MDDigJMxODowMO+8jOWBnOeVmee0hCAyaHLjgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF9oODJhNyIsImRhdGUiOiIxLzE1IiwidGltZSI6IjEyOjAwIOKAkyAxNzowMCIsInRyYW5zcG9ydCI6IuWcsOmQtSDihpIg5q2l6KGMIiwicm91dGUiOiLlv4PpvYvmqYsg4oaUIOWNl+iIueWgtCDihpQg576O5ZyL5p2RIiwidGl0bGUiOiLljYjppJAg4oaSIOW/g+m9i+api++8j+WNl+iIueWgtO+8j+e+juWci+adkemAm+ihlyIsIm5vdGUiOiLkuLvmlLsgQkVBTVPjgIFhZGlkYXMgT3JpZ2luYWxz44CBRjEg6IGv5ZCN5qy+44CB5Y+k6JGX6IiH6YG454mp44CCIiwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfd2Fib2giLCJkYXRlIjoiMS8xNSIsInRpbWUiOiIxNzowMCDigJMgMjE6MzAiLCJ0cmFuc3BvcnQiOiLmraXooYwg4oaSIOimlumrlOWKm+aQreWcsOmQteWbnuaru+W3nSIsInJvdXRlIjoi5b+D6b2L5qmL77yP6YGT6aCT5aCAIiwidGl0bGUiOiLlpKfkuLjlv4PpvYvmqYvlupfvvIgyMDowMCDmiZPng4rvvInihpIg5pma6aSQ5Zue5oi/Iiwibm90ZSI6IuacrOmkqOe+juWmneacjemjvu+8huWNl+mkqOeyvuWTgemFjeS7tuOAgiIsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZDhvbnB0X25scXJ6IiwiZGF0ZSI6IjEvMTYiLCJ0aW1lIjoiMDg6MzAg4oCTIDEzOjAwIiwidHJhbnNwb3J0Ijoi6L+R6ZC15aWI6Imv57eaIOW/q+mAn+aApeihjCIsInJvdXRlIjoi5aSn6Ziq6Zuj5rOiIOKGkiDov5HpkLXlpYjoia8iLCJ0aXRsZSI6IuWliOiJr+WFrOWckumktem5vyDvvIsg5p2x5aSn5a+6Iiwibm90ZSI6IjA3OjMw4oCTMTc6MzDvvIzlkKvpgJTkuK3nsKHppJDjgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF9rMGFtOCIsImRhdGUiOiIxLzE2IiwidGltZSI6IjEzOjAwIOKAkyAxNzozMCIsInRyYW5zcG9ydCI6IuatpeihjO+8j+WliOiJr+S6pOmAmuW3tOWjqyDihpIg6L+R6ZC1Iiwicm91dGUiOiLmmKXml6XlpKfnpL4g4oaSIOi/kemQteWliOiJryDihpIg5aSn6Ziq6Zuj5rOiIiwidGl0bGUiOiLlpYjoia/ljYjppJAg4oaSIOaYpeaXpeWkp+ekviDihpIg5pCt6L+R6ZC15Zue6Zuj5rOiIiwibm90ZSI6IumHnOmjr+OAgeeDj+m+jem6teOAgem6u+ezrOetieWcqOWcsOe+jumjn+OAgiIsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZDhvbnB0X2V2ZDQxIiwiZGF0ZSI6IjEvMTYiLCJ0aW1lIjoiMTc6MzAg4oCTIDIxOjMwIiwidHJhbnNwb3J0Ijoi5q2l6KGMIiwicm91dGUiOiLljZfmtbfpm6Pms6Lnq5nlkajpgooiLCJ0aXRsZSI6Iumbo+azouWFrOWckiDvvIYg6Zuj5rOiIENJVFkg5pys6aSo77yL5pma6aSQIiwibm90ZSI6Iumbo+azouWFrOWckiAxMTowMOKAkzIzOjAw44CB6Zuj5rOiIENJVFkg5pys6aSoIDExOjAw4oCTMjI6MDDjgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF94MGpjeSIsImRhdGUiOiIxLzE3IiwidGltZSI6IjA5OjMwIOKAkyAxMjoxNSIsInRyYW5zcG9ydCI6IuatpeihjO+8j+WNg+aXpeWJjee3miIsInJvdXRlIjoi5qu75bedIOKGkiDml6XmnKzmqYsg4oaSIOmbo+azouWFq+mYquelnuekviIsInRpdGxlIjoi6buR6ZaA5biC5aC05pep5Y2I6aSQIO+8iyDpm6Pms6LlhavpmKrnpZ7npL4iLCJub3RlIjoi542F5a2Q5q6/5ouN54Wn77yM5YGc55WZ57SEIDFocuOAgiIsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZDhvbnB0X3lvejdzIiwiZGF0ZSI6IjEvMTciLCJ0aW1lIjoiMTI6MzAg4oCTIDIxOjAwIiwidHJhbnNwb3J0Ijoi5q2l6KGMIOKGkiDoppbpq5TlipvmkK3lnLDpkLXlm57mq7vlt50iLCJyb3V0ZSI6IuaXpeacrOapi+mbu+mbu+ihlyDihpIg6Zuj5rOi5ZGo6YKKIiwidGl0bGUiOiLml6XmnKzmqYvpm7vpm7vooZfmjJblr7Yg4oaSIOaZmumkkOWbnuaIvyIsIm5vdGUiOiLpi7zmma7mi4njgIHmqKHlnovlupfjgIHkuozmiYvpgYrmiLLoiIflkajpgorjgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF9yeDB4dyIsImRhdGUiOiIxLzE4IiwidGltZSI6IjEwOjAwIOKAkyAxMzowMCIsInRyYW5zcG9ydCI6IuWNg+aXpeWJje+8j+Wguueti+e3miDihpIg5b6h5aCC562L57eaIiwicm91dGUiOiLmq7vlt50g4oaSIOaDoOe+jumgiOeUuu+8j+WLleeJqeWckuWJjSDihpIg5b+D6b2L5qmLIiwidGl0bGUiOiLpgJrlpKnplqMg77yGIOaWsOS4lueVjOS4sueCuOWNiOmkkCDihpIg5Zue5b+D6b2L5qmLIiwibm90ZSI6IumAmuWkqemWoyAwOTowMOKAkzIxOjQ144CCIiwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfb2sxcTYiLCJkYXRlIjoiMS8xOCIsInRpbWUiOiIxMzowMCDigJMgMjE6MzAiLCJ0cmFuc3BvcnQiOiLmraXooYwg4oaSIOWbnuaru+W3nSIsInJvdXRlIjoi5b+D6b2L5qmL562L77yPUEFSQ0/vvI/lpKfkuLgg4oaSIOmBk+mgk+WggCIsInRpdGxlIjoi6ZuG5Lit6YCA56iF5o6h6LK377yIN2hy77yJ4oaSIOmBk+mgk+WggOaZmumkkO+8huaJk+WMhSIsIm5vdGUiOiJCRUFNU+OAgWFkaWRhcyBPcmlnaW5hbHPjgIFGMSDoga/lkI3mrL7pm4bkuK3lkIzppKjntZDluLPjgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF95Y3NoYyIsImRhdGUiOiIxLzE5IiwidGltZSI6IjA4OjMwIOKAkyAxMjowMCIsInRyYW5zcG9ydCI6IuW+oeWggueti+e3miDvvIsg6Ziq5oCl5be05aOrIDI5IOiZnyIsInJvdXRlIjoi6Zuj5rOi77yP5b+D6b2L5qmLIOKGkiDljYPph4zkuK3lpK4g4oaSIOWLneWwvuWvuiIsInRpdGxlIjoi5YyX5pSdIOWLneWwvuWvuuWPg+aLnOaLjeeFpyIsIm5vdGUiOiIwODowMOKAkzE3OjAw77yM54+t5qyh55aP5YWI5p+l5pmC5Yi777yb5bGx5Y2A6aKo5aSn5b+F5oi05omL5aWX44CCIiwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfemFnMDgiLCJkYXRlIjoiMS8xOSIsInRpbWUiOiIxMjowMCDigJMgMTc6MzAiLCJ0cmFuc3BvcnQiOiLpmKrmgKXlt7Tlo6sgMjkg6JmfIOKGkiDlvqHloILnrYvnt5oiLCJyb3V0ZSI6IuWLneWwvuWvuiDihpIg5Y2D6YeM5Lit5aSuIOKGkiDmooXnlLAiLCJ0aXRsZSI6IuaiheeUsOWNiOmkkCDihpIgTFVDVUHvvI/pmKrmgKXvvI/lpKfkuLjmooXnlLAiLCJub3RlIjoi6aCG6YGT6LK3IOWPr+m6l+mcsuWggiBDQU5FTMOJ44CCIiwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfaWRlOTAiLCJkYXRlIjoiMS8xOSIsInRpbWUiOiIxNzozMCDigJMgMjE6MDAiLCJ0cmFuc3BvcnQiOiLmraXooYwg4oaSIOW+oeWggueti++8j+WNg+aXpeWJjee3muWbnuaru+W3nSIsInJvdXRlIjoiR1JBTkQgRlJPTlQg4oaSIOiXjeWkqeWkp+W7iCDihpIgSEVQIEZJVkUvTElOS1MiLCJ0aXRsZSI6IuaiheeUsOWknOaZr+aZmumkkCDihpIgSEVQIEZJVkUg5oiWIExJTktTIFVNRURBIiwibm90ZSI6IueahueHn+alreWIsCAyMTowMOOAgiIsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZDhvbnB0X2l0ZDBrIiwiZGF0ZSI6IjEvMjAiLCJ0aW1lIjoiMDk6MzAg4oCTIDE1OjMwIiwidHJhbnNwb3J0Ijoi5q2l6KGM77yP5Y2D5pel5YmN57eaIiwicm91dGUiOiJGRFMgWkVBTCDihpIg5Y2X5rW36Zuj5rOiIOKGkiDpq5jls7blsYvvvI9DSVRZIiwidGl0bGUiOiLpgIDmiL/lr4TooYzmnY4g4oaSIOmbo+azouacgOW+jOijnOiyqO+8huWNiOmkkCDihpIg5Y+W6KGM5p2OIiwibm90ZSI6IuWNl+a1t+mbo+azoue9rueJqeargyDCpTcwMOKAk8KlOTAwIOaIluS6uuW3peWvhOaUviDCpTgwMOKAk8KlMSwwMDDjgIIiLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4b25wdF81a2M2OSIsImRhdGUiOiIxLzIwIiwidGltZSI6IjE1OjMwIOKAkyAxODo1NSIsInRyYW5zcG9ydCI6IuWNl+a1t+mbu+mQtSBSYXBpOnQg54m55oClIiwicm91dGUiOiLljZfmtbfpm6Pms6Ig4oaSIEtJWCIsInRpdGxlIjoi5pCtIFJhcGk6dCDlvoDpl5zopb/mqZ/loLQg4oaSIOmAgOeoheafpempl++8hjE4OjU1IOi1t+mjmyIsIm5vdGUiOiLlhYjotbDpgIDnqIXmn6XpqZfli5Xnt5rlho3oqJfpgYvvvIzpoJDnlZnmjpLpmornt6nooZ3jgIIiLCJwaG90byI6IiJ9XSwiZm9vZHMiOlt7ImlkIjoiaWRfbXlkOTIzZjlfeWVocmEiLCJuYW1lIjoi5aSn6Ziq6Zuj5rOi5aW95ZCD5ouJ6bq1IiwiZGF0ZSI6IjEvMTMiLCJhcmVhIjoiIiwibm90ZSI6IiIsInVybCI6Imh0dHBzOi8vd3d3LnRocmVhZHMuY29tL0BibHVlX19fXzM0L3Bvc3QvRGhYaXRNVEdDLWciLCJlYXRlbiI6ZmFsc2UsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZDkxdXlsXzg4dTY5IiwibmFtZSI6IuWkp+mYquW/heWQgyIsImRhdGUiOiIxLzEzIiwiYXJlYSI6IiIsIm5vdGUiOiLlpKfpmKrnh5LjgIHnq6DprZrnh5LjgIHkuLLngrjjgIIiLCJ1cmwiOiJodHRwczovL3d3dy50aHJlYWRzLmNvbS9AbGl1eXVhbnl1YW41NTY2L3Bvc3QvRGhYWWZvM0dmZ24iLCJlYXRlbiI6ZmFsc2UsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZDkxazhmX2x3NTl2IiwibmFtZSI6IuWkp+mYque+jumjn+ethuiomCIsImRhdGUiOiIxLzEzIiwiYXJlYSI6IiIsIm5vdGUiOiLpgZTmkanngrjkuLLmlrDkuJbnlYznuL3lupfjgIFSaWt1cm8g6ICB54i654i66LW35Y+46JuL57OV44CB576O5rSl5LmL5aSn6Ziq54eS44CB56ug6a2a54eS6YGT5qiC44CB5LiA6Jit5ouJ6bq16YGT6aCT5aCA5bqXIiwidXJsIjoiaHR0cHM6Ly93d3cudGhyZWFkcy5jb20vQHJvb2xlejU1My9wb3N0L0RoV3Q4am1tSHFiIiwiZWF0ZW4iOmZhbHNlLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ5MTFqZV8xZDFjdiIsIm5hbWUiOiLlpKfpmKroiIfnpZ7miLbmnIDllpzmraHnmoQgMTAg5qij576O6aOfIiwiZGF0ZSI6IjEvMTMiLCJhcmVhIjoiIiwibm90ZSI6IuelnuaItueJm+eHkuiCieOAgeaiheeUsCBIYW5hZGFrbyDnq6DprZrnh5LjgIFTVUtJWUFLSSBGVUpJTU9UTyDlo73llpznh5LjgIHnkrDnkIPlvbHln47po5/nianjgIFncmVuaWVyIOeUnOm7nuOAgeeJm+iIjOeahOaquOaqrOOAgeaiheeUsCBOYW5pd2EgTWVuamlybyBaRU4g5ouJ6bq1562J44CCIiwidXJsIjoiaHR0cHM6Ly93d3cudGhyZWFkcy5jb20vQHl1bmFhXzAuMC9wb3N0L0RoV3EwLXlreFo3IiwiZWF0ZW4iOmZhbHNlLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ5MG96Y190eGk3NSIsIm5hbWUiOiLpgZPpoJPloIDpu5Hmr5vlkozniZvnh5Logokg6YGT6aCT5aCA44G/44Gk44KLIiwiZGF0ZSI6IjEvMTMiLCJhcmVhIjoi5L2N5pa85qC85Yqb6auY55yL5p2/6ZmE6L+R77yM5Y+v55u05o6l5YWl5bqn77yM5pyJ6YGp5ZCI5YWp5Lq655qE5bqn5L2N44CCIiwibm90ZSI6IiIsInVybCI6Imh0dHBzOi8vd3d3LnRocmVhZHMuY29tL0BvdHRlcnJycjcyMS9wb3N0L0RoV180QTJtRTVJIiwiZWF0ZW4iOmZhbHNlLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4enZyeV9taDVrMyIsIm5hbWUiOiLnvo7po5/mlLbol48iLCJkYXRlIjoiMS8xMyIsImFyZWEiOiIiLCJub3RlIjoiIiwidXJsIjoiaHR0cHM6Ly93d3cudGhyZWFkcy5jb20vQGRlbHBoaW5pdW1fZHJhdy9wb3N0L0RoaHRKcDFEdzNnIiwiZWF0ZW4iOmZhbHNlLCJwaG90byI6IiJ9LHsiaWQiOiJpZF9teWQ4eDQwc19yMnRpcSIsIm5hbWUiOiLml6XmnKzotoXllYYiLCJkYXRlIjoiMS8xMyIsImFyZWEiOiIiLCJub3RlIjoiIiwidXJsIjoiaHR0cHM6Ly93d3cudGhyZWFkcy5jb20vQGNhY2F3Z18vcG9zdC9EaFZjVnJIRS1IRCIsImVhdGVuIjpmYWxzZSwicGhvdG8iOiIifSx7ImlkIjoiaWRfbXlkOHZ2Y3FfdDF6b24iLCJuYW1lIjoi6LaF5ZWG5YyX5rW36YGT6bq757Os5rOh6IqZIiwiZGF0ZSI6IjEvMTMiLCJhcmVhIjoiIiwibm90ZSI6IiIsInVybCI6Imh0dHBzOi8vd3d3LnRocmVhZHMuY29tL0BkYXlvZmZ3b3JrZXJfL3Bvc3QvRGhYWFRpbEdCTVIiLCJlYXRlbiI6ZmFsc2UsInBob3RvIjoiIn0seyJpZCI6ImlkX215ZDhvbnB0X285MGw2IiwibmFtZSI6IuWPr+m6l+mcsuWggiBDQU5FTMOJIiwiZGF0ZSI6IjEvMTkiLCJhcmVhIjoi5qKF55SwIiwibm90ZSI6IuW/heiyt+eUnOm7niIsImVhdGVuIjpmYWxzZSwicGhvdG8iOiIiLCJ1cmwiOiIifSx7ImlkIjoiaWRfbXlkOG9ucHRfZGtkdjYiLCJuYW1lIjoi5L2G6aas5bGL54eS6IKJ5Y2I6aSQ77yIQGJvc3N1bl9nZDA4MjHvvIkiLCJkYXRlIjoiMS8xNSIsImFyZWEiOiLlv4PpvYvmqYsiLCJub3RlIjoi5ZWG5qWt5Y2I6aSQIMKlMiw1MDAg6buR5q+b5ZKM54mb44CB542o56uL5YyF5buC44CB55m96aOv54Sh6ZmQ57qMIiwiZWF0ZW4iOmZhbHNlLCJwaG90byI6IiIsInVybCI6Imh0dHBzOi8vd3d3LnRocmVhZHMuY29tL0Bib3NzdW5fZ2QwODIxL3Bvc3QvRGhYQklROEVfR0oifSx7ImlkIjoiaWRfbXlkOG9ucHRfZDAwOTYiLCJuYW1lIjoi6buR5q+b5ZKM54mb54eS6IKJIOmBk+mgk+WggOOBv+OBpOOCi++8iEBvdHRlcnJycjcyMe+8iSIsImRhdGUiOiIxLzEzIiwiYXJlYSI6IumBk+mgk+WggCIsIm5vdGUiOiLmoLzlipvpq5jnnIvmnb/pmYTov5HvvIzmnInpganlkIjlhankurrluqfkvY0iLCJlYXRlbiI6ZmFsc2UsInBob3RvIjoiIiwidXJsIjoiaHR0cHM6Ly93d3cudGhyZWFkcy5jb20vQG90dGVycnJyNzIxL3Bvc3QvRGhXXzRBMm1FNUkifSx7ImlkIjoiaWRfbXlkOG9ucHRfYm5sMTMiLCJuYW1lIjoiTmlzaGl5YSDng4/pvo3purXnmb7lubTogIHlupfvvIhAbWlueXVfX18y77yJIiwiZGF0ZSI6IjEvMTUiLCJhcmVhIjoi5b+D6b2L5qmLIiwibm90ZSI6IueDj+m+jem6teiAgeW6l+aOqOiWpiIsImVhdGVuIjpmYWxzZSwicGhvdG8iOiIiLCJ1cmwiOiJodHRwczovL3d3dy50aHJlYWRzLmNvbS9AbWlueXVfX18yL3Bvc3QvRGhoNXdDV253WFMifSx7ImlkIjoiaWRfbXlkOG9ucHRfYzAwankiLCJuYW1lIjoi6YGT6aCT5aCA5aO95Zac54eS5ZCD5Yiw6aO977yIQHJhYmJpdF9jYWtlX2Zvb2TvvIkiLCJkYXRlIjoiMS8xOCIsImFyZWEiOiLpgZPpoJPloIAiLCJub3RlIjoi56We5oi254mb77yP6buR5q+b5ZKM54mb77yP6Zuq6J+55ZCD5Yiw6aO977yM5ZCr56iFIMKlMTMsNzUwIOWPg+iAgyIsImVhdGVuIjpmYWxzZSwicGhvdG8iOiIiLCJ1cmwiOiJodHRwczovL3d3dy50aHJlYWRzLmNvbS9AcmFiYml0X2Nha2VfZm9vZC9wb3N0L0RoYVVObHVtQXhaIn1dLCJleHBlbnNlcyI6W3siaWQiOiJpZF9teWQ4b25wdF94eHFheiIsImRhdGUiOiIxLzEzIiwiaXRlbSI6IuWNl+a1tyBSYXBpOnQg6LuK56WoIiwiYW1vdW50IjoxNDUwLCJjdXJyZW5jeSI6IkpQWSIsInBob3RvIjoiIn1dLCJjaGVja2lucyI6W3siaWQiOiJpZF9teWQ4b25wdF82bzJwaiIsInRpdGxlIjoi6YGT6aCT5aCA5Zu65Yqb5p6c6LeR6LeR5Lq6Iiwibm90ZSI6IjEvMTMg5Yas5aSc5omT5Y2hIiwicGhvdG8iOiIiLCJjaGVja2VkSW4iOmZhbHNlfV19`;
+
+    const DEFAULT_TABS = {
+      "custom-threads-guide": {
+        title: "日本旅遊攻略",
+        items: [
+          { id: "g1", title: "京都五次整理攻略", author: "@xixiinjapan2", summary: "交通、住宿、景點玩法、三日行程；清水寺、伏見稻荷、嵐山避開人潮技巧；遊客優惠券可與退稅疊加。", url: "https://www.threads.com/@xixiinjapan2/post/Dhmlp5iGSho", note: "", photo: "" },
+          { id: "g2", title: "關西五天懶人行程", author: "@yeizi9826", summary: "大阪市區、大阪城與通天閣、環球影城、奈良、京都。", url: "https://www.threads.com/@yeizi9826/post/DhWv3LzD0Yn", note: "", photo: "" },
+          { id: "g3", title: "2026 日本入境全攻略", author: "@qinger425", summary: "Visit Japan Web 提前填寫、台灣護照免簽、入境問題填寫、遊客優惠券與退稅。", url: "https://www.threads.com/@qinger425/post/DhWxjQhHxrL", note: "", photo: "" },
+          { id: "g4", title: "日本退稅後信用卡被盜刷經驗", author: "@yishing_8825", summary: "作者在北海道使用信用卡退稅後疑似被盜刷，建議能選現金退稅就選現金；並整理停卡、爭議款與聯絡 Apple 的處理方式。", url: "https://www.threads.com/@yishing_8825/post/DhnLKZEIJlD", note: "", photo: "" },
+          { id: "g5", title: "日本自由行 27 款 App", author: "@airi18.12", summary: "作者精選常去日本使用的 27 款 App，細節在圖片中。", url: "https://www.threads.com/@airi18.12/post/DhX61OEGAPK", note: "", photo: "" },
+          { id: "g6", title: "日本旅遊檢查清單", author: "@travel_susanna_", summary: "必填資料、人身安全、實用 App、便利小物；留言另有行李清單與自由行注意事項。", url: "https://www.threads.com/@travel_susanna_/post/DhfZcrmGHHB", note: "", photo: "" },
+          { id: "g7", title: "冬天去東京、大阪穿衣建議", author: "@thyfox6", summary: "室外寒冷，但電車與百貨公司暖氣強，超厚高領毛衣與極暖發熱衣容易悶熱。", url: "https://www.threads.com/@thyfox6/post/DhhMYNwI3mZ", note: "", photo: "" },
+          { id: "g8", title: "日本景點票價、預約與購物優惠券", author: "@wang.wang998", summary: "景點票價與預約整理，附唐吉訶德、Bic Camera、杉藥局等電子折扣券資訊。", url: "https://www.threads.com/@wang.wang998/post/DhX1-INEtdQ", note: "", photo: "" }
+        ]
+      },
+      "custom-threads-shopping": {
+        title: "購物優惠",
+        items: [
+          { id: "s1", title: "天王寺四大商場購物指南", author: "@spirit.vision.studio", summary: "MIO、近鐵百貨、Hoop、Q's Mall 各樓層適合買的東西。", url: "https://www.threads.com/@spirit.vision.studio/post/DhnxksfEfao", note: "", photo: "" },
+          { id: "s2", title: "大阪唐吉訶德深夜營業店家", author: "@shuxin322", summary: "道頓堀、御堂筋、梅田本店 24 小時；千日前店至凌晨 4 點，新世界 MEGA 店至凌晨 5 點；貼文提到滿額折扣券與退稅。", url: "https://www.threads.com/@shuxin322/post/DhWqdkCiPGx", note: "", photo: "" },
+          { id: "s3", title: "大阪 GU 外套退稅價", author: "@chi.0129", summary: "台灣約 990 元的外套，在大阪退稅後約 550 元。", url: "https://www.threads.com/@chi.0129/post/DhXTWRTo7vd", note: "", photo: "" },
+          { id: "s4", title: "UNIQLO 購物貼文", author: "@yc8862026", summary: "原貼文文字僅提到去 UNIQLO 購物，商品細節在圖片中。", url: "https://www.threads.com/@yc8862026/post/DhdelkeE4dW", note: "", photo: "" },
+          { id: "s5", title: "東京比台灣便宜的購物清單", author: "@roolez553", summary: "UNIQLO／GU、鬼塚虎、始祖鳥、PORTER、LV、合利他命 EX Plus；並提醒退稅新制與百貨手續費。", url: "https://www.threads.com/@roolez553/post/DhXZ4H6GHy2", note: "", photo: "" },
+          { id: "s6", title: "大阪購物價差討論", author: "@bat.12453990", summary: "討論大阪與台灣價差最大的藥妝、精品與伴手禮；留言內容未包含在此整理中。", url: "https://www.threads.com/@bat.12453990/post/DhSxH3tH6Pr", note: "", photo: "" },
+          { id: "s7", title: "大阪自由行優惠券整理", author: "@jiajia14740", summary: "遊客專屬優惠券結帳掃碼使用，截圖不能用，可與退稅疊加；退稅需保留護照登記與收據。", url: "https://www.threads.com/@jiajia14740/post/DhZX6qKk5gn", note: "", photo: "" }
+        ]
+      },
+      "custom-threads-food": {
+        title: "其他美食",
+        items: [
+          { id: "f1", title: "京都逛店指南", author: "@jjjjj__ot", summary: "作者整理京都必逛店家，完整清單需留言索取；內容也有英文版。", url: "https://www.threads.com/@jjjjj__ot/post/Dguq0Lmo431", note: "貼文截斷已補全", photo: "" },
+          { id: "f2", title: "高雄好吃主食整理", author: "@whxhwyx", summary: "高雄主食推薦，店家細節主要在圖片或留言中。", url: "https://www.threads.com/@whxhwyx/post/DgovAIBGBx4", note: "", photo: "" },
+          { id: "f3", title: "大阪與神戶最喜歡的 10 樣美食", author: "@yunaa_0.0", summary: "神戶牛燒肉、梅田章魚燒、壽喜燒、環球影城食物、甜點、牛舌、拉麵等。", url: "https://www.threads.com/@yunaa_0.0/post/DhWq0-ykxZ7", note: "", photo: "" }
+        ]
+      },
+      "custom-threads-route": {
+        title: "大阪行程與交通",
+        items: [
+          { id: "t1", title: "大阪三天兩夜懶人攻略", author: "@liuyuanyuan5566", summary: "第 1 天心齋橋、道頓堀、黑門市場、通天閣；第 2 天大阪城、歷史博物館、梅田夜景；第 3 天環球影城。住宿建議梅田或心齋橋。", url: "https://www.threads.com/@liuyuanyuan5566/post/DhXYfo3Gfgn", note: "", photo: "" },
+          { id: "t2", title: "大阪五天四夜自由行筆記", author: "@roolez553", summary: "關西機場、難波心齋橋、道頓堀、環球影城、大阪城、木津市場、梅田、奈良、通天閣、阿倍野、臨空城 Outlet。", url: "https://www.threads.com/@roolez553/post/DhWt8jmmHqb", note: "", photo: "" },
+          { id: "t3", title: "大阪轉乘圖鑑", author: "@zhaozhaozhang68", summary: "梅田、心齋橋、難波、大阪城、天王寺、住吉大社與上本町轉乘。", url: "https://www.threads.com/@zhaozhaozhang68/post/DhW-CEUmVO7", note: "", photo: "" },
+          { id: "t4", title: "關西機場票價選擇", author: "@feifeideffd", summary: "售票機出現 970 日圓與 1,840 日圓起兩種價格，選擇取決於目的地。", url: "https://www.threads.com/@feifeideffd/post/DhmIgZXiHmO", note: "", photo: "" },
+          { id: "t5", title: "阪急到梅田轉 JR 經驗", author: "@2026simple_living", summary: "第一次搭阪急到梅田，跟著人潮走便找到 JR。", url: "https://www.threads.com/@2026simple_living/post/DhXqQS4mHX6", note: "", photo: "" },
+          { id: "t6", title: "大阪四次旅遊攻略與必備 App", author: "@linll665344", summary: "景點、行程、交通、美食與必備 App，特別提到 12 月至 2 月前往的旅客。", url: "https://www.threads.com/@linll665344/post/DhfxDwbH_zv", note: "", photo: "" }
+        ]
+      }
+    };
+
+    function decodeBase64Json(b64) {
+      try {
+        const bin = atob(b64.trim());
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        return null;
+      }
+    }
+
+    const tripData = decodeBase64Json(RAW_B64);
+    let state = { tabs: structuredClone(DEFAULT_TABS), history: [], activeTab: "all" };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && saved.tabs) state = { ...state, ...saved };
+      } catch {}
+    }
+
+    function saveState(pushUndo = false) {
+      if (pushUndo) {
+        state.history.push(JSON.stringify(state.tabs));
+        if (state.history.length > 30) state.history.shift();
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        tabs: state.tabs,
+        history: state.history,
+        activeTab: state.activeTab
+      }));
+    }
+
+    function undo() {
+      if (!state.history.length) return;
+      state.tabs = JSON.parse(state.history.pop());
+      saveState(false);
+      render();
+    }
+
+    function escapeHtml(v = "") {
+      return String(v).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderHeader() {
+      if (!tripData) return;
+      document.getElementById("tripTitle").textContent = `${tripData.appMeta?.icon || ""} ${tripData.appMeta?.title || "2027 大阪自由行"}`;
+      document.getElementById("tripSub").textContent = tripData.appMeta?.subtitle || "";
+      document.getElementById("metaPills").innerHTML = `
+        <span class="pill">✈️ ${escapeHtml(tripData.flight?.badge || "")}</span>
+        <span class="pill">🏨 ${escapeHtml(tripData.hotel?.name || "")}</span>
+        <span class="pill">💱 匯率 ${tripData.exchangeRate || ""}</span>
+      `;
+    }
+
+    function renderTabSection(key, sec) {
+      const cards = sec.items.map((item, idx) => `
+        <article class="card">
+          <div class="card-top">
+            <h3 class="card-title">${idx + 1}. ${escapeHtml(item.title)}</h3>
+            <button class="mini-btn" onclick="deleteItem('${key}','${item.id}')">刪除</button>
+          </div>
+          ${item.author ? `<div class="author">作者：${escapeHtml(item.author)}</div>` : ""}
+          <div>${escapeHtml(item.summary || "")}</div>
+          ${item.note ? `<div class="note">備註：${escapeHtml(item.note)}</div>` : ""}
+          ${item.photo ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.title)}" />` : ""}
+          <div class="card-actions">
+            ${item.url ? `<a class="link-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">開啟連結 ↗</a>` : "<span>無連結</span>"}
+            <button class="mini-btn" onclick="editNotePhoto('${key}','${item.id}')">編輯備註/圖片</button>
+          </div>
+        </article>
+      `).join("");
+
+      return `
+        <section class="section-block">
+          <div class="section-head">
+            <h2>${escapeHtml(sec.title)}（${sec.items.length} 筆）</h2>
+          </div>
+          <div class="cards">${cards}</div>
+        </section>
+      `;
+    }
+
+    function renderTripData() {
+      if (!tripData) return `<div class="section-block">無法解析 Base64</div>`;
+      const days = Object.entries(tripData.dayTitles || {}).map(([d, t]) =>
+        `<div class="trip-item"><strong>${escapeHtml(d)}</strong><div>${escapeHtml(t)}</div></div>`
+      ).join("");
+      const items = (tripData.itineraries || []).map(it =>
+        `<div class="trip-item"><strong>${escapeHtml(it.date)} ${escapeHtml(it.time)}</strong><div>${escapeHtml(it.title)}</div><div class="author">${escapeHtml(it.route || "")}</div></div>`
+      ).join("");
+      return `
+        <section class="section-block">
+          <div class="section-head"><h2>每日主題</h2></div>
+          <div class="trip-grid">${days}</div>
+        </section>
+        <section class="section-block">
+          <div class="section-head"><h2>行程明細（${(tripData.itineraries || []).length} 筆）</h2></div>
+          <div class="trip-grid">${items}</div>
+        </section>
+      `;
+    }
+
+    function render() {
+      const undoBtn = document.getElementById("undoBtn");
+      undoBtn.disabled = state.history.length === 0;
+      undoBtn.textContent = `↩ 返回上一步（${state.history.length}）`;
+
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+
+      const main = document.getElementById("content");
+      if (state.activeTab === "trip") {
+        main.innerHTML = renderTripData();
+        return;
+      }
+      if (state.activeTab === "all") {
+        main.innerHTML = Object.entries(state.tabs).map(([k, s]) => renderTabSection(k, s)).join("");
+      } else {
+        const sec = state.tabs[state.activeTab];
+        main.innerHTML = sec ? renderTabSection(state.activeTab, sec) : "";
+      }
+    }
+
+    window.deleteItem = (key, id) => {
+      saveState(true);
+      state.tabs[key].items = state.tabs[key].items.filter(x => x.id !== id);
+      saveState(false);
+      render();
+    };
+
+    window.editNotePhoto = (key, id) => {
+      const item = state.tabs[key].items.find(x => x.id === id);
+      if (!item) return;
+      const note = prompt("修改連結備註：", item.note || "");
+      if (note === null) return;
+      const photo = prompt("修改圖片網址（可留空）：", item.photo || "");
+      if (photo === null) return;
+      saveState(true);
+      item.note = note.trim();
+      item.photo = photo.trim();
+      saveState(false);
+      render();
+    };
+
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const tabKey = document.getElementById("sectionSelect").value;
+      const file = document.getElementById("imgFileInput").files[0];
+      let photo = document.getElementById("imgUrlInput").value.trim();
+      if (file) photo = await fileToDataUrl(file);
+
+      const item = {
+        id: "item_" + Date.now(),
+        title: document.getElementById("titleInput").value.trim(),
+        author: document.getElementById("authorInput").value.trim(),
+        url: document.getElementById("urlInput").value.trim(),
+        note: document.getElementById("noteInput").value.trim(),
+        summary: document.getElementById("summaryInput").value.trim(),
+        photo
+      };
+
+      saveState(true);
+      state.tabs[tabKey].items.unshift(item);
+      saveState(false);
+      e.target.reset();
+      render();
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", undo);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      saveState(true);
+      state.tabs = structuredClone(DEFAULT_TABS);
+      saveState(false);
+      render();
+    });
+
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      state.activeTab = btn.dataset.tab;
+      saveState(false);
+      render();
+    });
+
+    loadState();
+    renderHeader();
+    render();
+  </script>
+</body>
+</html>
